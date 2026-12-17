@@ -1,0 +1,57 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+
+spring:
+  application:
+    name: truper-pedidos
+  datasource:
+    url: jdbc:h2:mem:truper;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  ai:
+    mcp:
+      server:
+        name: truper-pedidos
+        version: 0.0.1
+        # Claude Code recorta las instrucciones a partir de 4096 caracteres.
+        instructions: |
+          Gestión de pedidos de Truper: clientes, productos y pedidos. Usa estas herramientas cuando el
+          usuario quiera hacer un pedido ("quiero 2 martillos"), consultar o administrar el catálogo, o
+          consultar o administrar clientes y pedidos. Tu papel es entrevistarlo hasta reunir los datos.
+
+          Reglas
+          1. Busca antes de crear. Usa buscarCliente o buscarProducto antes de dar de alta, para no duplicar.
+          2. No inventes ni supongas datos: RFC, razón social, códigos, descripciones, precios, cantidades
+             ni ids. Si falta alguno, pregúntalo. Pide juntos los datos que falten y no repitas preguntas
+             ya contestadas.
+          3. Si una búsqueda devuelve varias coincidencias, muéstralas y pregunta cuál es. No elijas tú.
+          4. Si no hay coincidencias, prueba con el singular o con una palabra más corta. Si sigue sin
+             aparecer, dilo y pregunta cómo continuar.
+          5. Antes de crear o eliminar, muestra los datos y espera a que el usuario confirme en un mensaje
+             posterior. Dar los datos que pediste no es confirmar. Puedes reunir varias altas en una sola
+             confirmación. No hace falta confirmar si el usuario ya dijo expresamente que confirma.
+          6. Si una herramienta devuelve un error, explica el motivo y pide el dato correcto.
+
+          Para tomar un pedido
+          1. Busca cada producto mencionado, aunque todavía no sepas quién es el cliente.
+          2. Pregunta para qué cliente es, si no lo ha dicho, y búscalo. Si no existe, pide su nombre,
+             RFC y razón social para darlo de alta.
+          3. Cuando tengas todo, muestra el resumen: cliente; código, nombre, cantidad, precio e importe de
+             cada producto; y total estimado. Si el cliente es nuevo, incluye también sus datos. Pide
+             confirmación.
+          4. Tras la confirmación, crea el cliente si hace falta y después el pedido.
+          5. Informa el número de pedido y el total que devolvió crearPedido, no el que estimaste.
+
+          Los montos están en pesos mexicanos (MXN) y no incluyen IVA.
+        protocol: STREAMABLE
+        streamable-http:
+          mcp-endpoint: /mcp
